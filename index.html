@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realistic Captcha Verification</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: url("bg.png") no-repeat center center fixed;
+    background-size: cover;
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .captcha-container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    text-align: center;
+    width: 340px;
+    max-width: 90%;
+    backdrop-filter: blur(5px);
+  }
+
+  h2 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  canvas {
+    border-radius: 8px;
+    background: #f0f0f0;
+    margin-bottom: 10px;
+    width: 100%;
+    height: auto;
+  }
+
+  .refresh-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: background 0.3s;
+  }
+
+  .refresh-btn:hover {
+    background: #2980b9;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+.verify-btn {
+  background: linear-gradient(90deg, #00c6ff, #0072ff);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 15px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 114, 255, 0.5);
+}
+
+/* RGB hover animation */
+.verify-btn:hover {
+  background: linear-gradient(270deg, red, orange, yellow, green, cyan, blue, violet);
+  background-size: 400% 400%;
+  animation: rgbGlow 3s linear infinite;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
+
+/* RGB gradient animation keyframes */
+@keyframes rgbGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+  .message {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  footer {
+    position: fixed;
+    bottom: 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    animation: rgbText 3s infinite linear;
+    letter-spacing: 1px;
+  }
+
+  @keyframes rgbText {
+    0% { color: rgb(255, 0, 0); }
+    25% { color: rgb(0, 255, 0); }
+    50% { color: rgb(0, 0, 255); }
+    75% { color: rgb(255, 255, 0); }
+    100% { color: rgb(255, 0, 255); }
+  }
+
+  @media (max-width: 480px) {
+    .captcha-container {
+      padding: 20px;
+      width: 90%;
+    }
+    h2 {
+      font-size: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="captcha-container">
+  <h2>Captcha Verification</h2>
+  <canvas id="captchaCanvas" width="250" height="80"></canvas>
+  <br>
+  <button class="refresh-btn" onclick="generateCaptcha()">↻ Refresh</button>
+  <input type="text" id="captcha-input" placeholder="Enter Captcha">
+  <button class="verify-btn" onclick="checkCaptcha()">Verify</button>
+  <div class="message" id="message"></div>
+</div>
+
+<footer>ABILASHAN PROJECTS</footer>
+
+<script>
+  let captchaText = "";
+
+  function randomColor() {
+    const r = Math.floor(Math.random() * 200);
+    const g = Math.floor(Math.random() * 200);
+    const b = Math.floor(Math.random() * 200);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function generateCaptcha() {
+    const canvas = document.getElementById("captchaCanvas");
+    const ctx = canvas.getContext("2d");
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    captchaText = "";
+
+    ctx.fillStyle = "#f0f0f0";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Random lines
+    for (let i = 0; i < 5; i++) {
+      ctx.strokeStyle = randomColor();
+      ctx.beginPath();
+      ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+      ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+      ctx.stroke();
+    }
+
+    // Random characters
+    for (let i = 0; i < 6; i++) {
+      const char = chars.charAt(Math.floor(Math.random() * chars.length));
+      captchaText += char;
+
+      ctx.font = `${Math.floor(Math.random() * 15) + 30}px Arial`;
+      ctx.fillStyle = randomColor();
+      ctx.save();
+      const x = 30 + i * 30;
+      const y = 40 + Math.random() * 20;
+      const angle = (Math.random() - 0.5) * 0.5;
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillText(char, 0, 0);
+      ctx.restore();
+    }
+
+    // Random dots
+    for (let i = 0; i < 30; i++) {
+      ctx.fillStyle = randomColor();
+      ctx.beginPath();
+      ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1.5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+
+    document.getElementById("captcha-input").value = "";
+    document.getElementById("message").textContent = "";
+  }
+
+  function checkCaptcha() {
+    const userValue = document.getElementById("captcha-input").value.trim();
+    const message = document.getElementById("message");
+
+    if (userValue === captchaText) {
+      message.style.color = "green";
+      message.textContent = "✅ Captcha Verified Successfully!";
+    } else {
+      message.style.color = "red";
+      message.textContent = "❌ Incorrect Captcha. Try again!";
+    }
+  }
+
+  generateCaptcha();
+</script>
+
+</body>
+</html>
